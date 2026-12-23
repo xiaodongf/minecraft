@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minecraft Bot Mission Control</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-cube" aria-hidden="true"></div>
+      <div>
+        <h1>Minecraft Bot Mission Control</h1>
+        <p id="server-info" class="subtitle">Connecting to bridge...</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="conn-badge" class="badge badge-warn">Connecting</span>
+      <button id="stop-all-btn" class="btn btn-danger" title="Immediately disconnect all running bots">
+        Stop All Bots
+      </button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="panel bots-panel">
+      <div class="panel-header">
+        <h2>Active Bots <span id="bot-count" class="pill">0</span></h2>
+      </div>
+      <div id="bots-container" class="bots-list">
+        <div class="empty-state">
+          No bots connected right now.<br />
+          Run <code>.venv/bin/python bots/templates/01_hello_bot.py</code> to launch one!
+        </div>
+      </div>
+    </section>
+
+    <section class="right-column">
+      <div class="panel radar-panel">
+        <div class="panel-header">
+          <h2>Live 2D Radar</h2>
+          <div class="legend">
+            <span class="dot dot-bot"></span>Bot
+            <span class="dot dot-player"></span>Player
+            <span class="dot dot-hostile"></span>Hostile
+            <span class="dot dot-mob"></span>Mob
+          </div>
+        </div>
+        <canvas id="radar-canvas" width="460" height="320"></canvas>
+      </div>
+
+      <div class="panel chat-panel">
+        <div class="panel-header">
+          <h2>Live In-Game Chat</h2>
+        </div>
+        <div id="chat-log" class="chat-log"></div>
+        <form id="chat-form" class="chat-form">
+          <select id="chat-bot-select" aria-label="Select bot to chat as"></select>
+          <input
+            id="chat-input"
+            type="text"
+            placeholder="Send a chat message or !command as selected bot..."
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

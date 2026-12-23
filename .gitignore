@@ -1,0 +1,58 @@
+# Local secrets & machine-specific settings
+.env
+
+# Portable Java runtime & local tooling
+.tools/
+
+# PaperMC server binaries, caches, logs, and world saves
+server/server.properties
+server/paper.jar
+server/cache/
+server/libraries/
+server/versions/
+server/logs/
+server/crash-reports/
+server/world/
+server/world_nether/
+server/world_the_end/
+server/plugins/*.jar
+server/plugins/WorldEdit/
+server/plugins/spark/
+server/plugins/bStats/
+server/plugins/.paper-remapped/
+server/version_history.json
+server/config/
+server/eula.txt
+server/usercache.json
+server/whitelist.json
+server/ops.json
+server/banned-ips.json
+server/banned-players.json
+server/permissions.yml
+server/commands.yml
+server/help.yml
+server/bukkit.yml
+server/spigot.yml
+server/wepif.yml
+
+# World snapshots
+backups/
+
+# Node.js bridge dependencies
+bridge/node_modules/
+bridge/package-lock.json
+
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+sdk/build/
+sdk/dist/
+.pytest_cache/
+
+# OS / editor noise
+.DS_Store
+.vscode/
+.idea/

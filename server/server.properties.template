@@ -1,0 +1,40 @@
+# Minecraft PaperMC 1.21.11 Server Properties Template
+# setup.sh copies this to server/server.properties and fills in a random RCON password.
+motd=Xiaodong & William Bot World (1.21.11)
+server-port=25565
+server-ip=
+
+# Gameplay defaults
+gamemode=survival
+force-gamemode=false
+difficulty=easy
+hardcore=false
+pvp=true
+level-name=world
+level-type=minecraft\:normal
+spawn-protection=0
+allow-flight=true
+max-players=20
+view-distance=10
+simulation-distance=8
+
+# Access control:
+# online-mode=false allows locally programmed bots without Microsoft accounts.
+# white-list=true + enforce-whitelist=true ensures ONLY approved players & bot names can join.
+# NEVER port-forward port 25565 to the public internet!
+online-mode=false
+white-list=true
+enforce-whitelist=true
+enforce-secure-profile=false
+
+# Local-only RCON for scripts/whitelist.sh, scripts/op.sh, and startup gamerules
+enable-rcon=true
+rcon.port=25575
+rcon.password=__RCON_PASSWORD__
+broadcast-rcon-to-ops=false
+
+# Misc
+enable-command-block=true
+function-permission-level=2
+op-permission-level=4
+max-tick-time=120000
