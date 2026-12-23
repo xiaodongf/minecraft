@@ -87,6 +87,10 @@ class BotState:
     position: Position | None
     game_mode: str = "survival"
     dimension: str = "overworld"
+    time_of_day: int = 0
+    is_day: bool = True
+    is_raining: bool = False
+    block_light: int = 15
     viewer_port: int | None = None
     inventory: list[Item] = field(default_factory=list)
 
@@ -102,6 +106,10 @@ class BotState:
             position=Position.from_dict(data.get("position")),
             game_mode=str(data.get("gameMode", "survival")),
             dimension=str(data.get("dimension", "overworld")),
+            time_of_day=int(data.get("timeOfDay", 0)),
+            is_day=bool(data.get("isDay", True)),
+            is_raining=bool(data.get("isRaining", False)),
+            block_light=int(data.get("blockLight", 15)),
             viewer_port=data.get("viewerPort"),
             inventory=[Item.from_dict(i) for i in data.get("inventory", [])],
         )

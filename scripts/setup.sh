@@ -158,7 +158,7 @@ fi
 
 # Pre-whitelist default starter bot names so starter templates work immediately
 bash "$REPO_ROOT/scripts/whitelist.sh" add \
-  HelloBot FollowerBot MinerBot GuardBot BuilderBot BuddyAI WilliamBot XiaodongBot >/dev/null
+  HelloBot FollowerBot MinerBot GuardBot BuilderBot BuddyAI WilliamBot XiaodongBot XiaodongOracle >/dev/null
 echo "      Pre-whitelisted starter bot names in server/whitelist.json"
 
 # 5. Node.js Bot Bridge dependencies

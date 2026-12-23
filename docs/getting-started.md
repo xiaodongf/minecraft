@@ -68,7 +68,8 @@ bot.run()
 - `bot.inventory()` → list of `Item(name, count)`
 - `bot.nearby_players(radius=32)` → list of nearby players
 - `bot.nearby_mobs(radius=24, hostile_only=False)` → list of nearby mobs
-- `bot.nearby_blocks("oak_log", radius=32)` → list of matching blocks
+- `bot.nearby_blocks("oak_log", radius=32)` (or pass a list of block names!) → list of matching blocks
+- `bot.time_of_day()` / `bot.is_day()` / `bot.block_light()` → world clock (0–24000), day/night flag, and light level (0–15)
 - `bot.state()` → full `BotState` snapshot
 
 ### Actions (Moving, Mining, Building, Fighting)
@@ -78,10 +79,11 @@ bot.run()
 - `bot.goto(x, y, z)` → walk to exact coordinates
 - `bot.come_to("William", distance=2)` → walk over to a player
 - `bot.follow("William", distance=3)` → keep following until `bot.stop()`
-- `bot.mine("oak_log", count=5)` → find, walk to, dig, and pick up blocks
+- `bot.mine("oak_log", count=5)` (or a list like `["oak_log", "birch_log"]`) → find, walk to, dig, and pick up blocks
 - `bot.equip("iron_sword")` → hold an item
 - `bot.drop("oak_log", count=3)` / `bot.drop_all()` → toss items to the ground
 - `bot.place_block(x, y, z, "cobblestone")` → place a single block
+- `bot.place_torch()` → place a torch at the bot's feet (if holding torches)
 - `bot.build("tower", size=6)` → build `tower`, `bridge`, `wall`, or `shelter`
 - `bot.attack_nearest_mob(radius=16)` → fight nearest hostile mob
 - `bot.guard(radius=12)` → guard current spot against hostile mobs

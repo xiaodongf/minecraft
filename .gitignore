@@ -52,6 +52,10 @@ sdk/build/
 sdk/dist/
 .pytest_cache/
 
+# Personal bot runtime data (waypoints, survival checklist progress)
+bots/**/waypoints.json
+bots/**/progress.json
+
 # OS / editor noise
 .DS_Store
 .vscode/

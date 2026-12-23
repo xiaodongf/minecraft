@@ -277,6 +277,18 @@ class Bot:
         """Return current hunger/food level (0 to 20)."""
         return self.state().food
 
+    def time_of_day(self) -> int:
+        """Return Minecraft world time of day (0=sunrise, 6000=noon, 12000=sunset, 18000=midnight)."""
+        return self.state().time_of_day
+
+    def is_day(self) -> bool:
+        """Return True during daytime, False at night."""
+        return self.state().is_day
+
+    def block_light(self) -> int:
+        """Return the block light level (0 to 15) where the bot is standing."""
+        return self.state().block_light
+
     def inventory(self) -> list[Item]:
         """Return a list of items currently in the bot's inventory."""
         raw = self._client.call("get_inventory")
@@ -292,8 +304,8 @@ class Bot:
         raw = self._client.call("nearby_mobs", {"radius": radius, "hostile_only": hostile_only})
         return [Entity.from_dict(e) for e in raw]
 
-    def nearby_blocks(self, block_name: str, radius: float = 32, count: int = 16) -> list[BlockInfo]:
-        """Find nearby blocks of type `block_name` (e.g., 'oak_log', 'coal_ore')."""
+    def nearby_blocks(self, block_name: str | list[str], radius: float = 32, count: int = 16) -> list[BlockInfo]:
+        """Find nearby blocks of type `block_name` (string or list of block names)."""
         raw = self._client.call("nearby_blocks", {"block": block_name, "radius": radius, "count": count})
         return [BlockInfo.from_dict(b) for b in raw]
 
@@ -344,8 +356,8 @@ class Bot:
     # Actions: Mining, Inventory & Building
     # ------------------------------------------------------------------
 
-    def mine(self, block_name: str, count: int = 1, max_distance: int = 48) -> int:
-        """Find and mine up to `count` blocks of `block_name` (e.g., 'oak_log', 'stone').
+    def mine(self, block_name: str | list[str], count: int = 1, max_distance: int = 48) -> int:
+        """Find and mine up to `count` blocks of `block_name` (string or list of names).
 
         Returns the number of blocks mined.
         """
@@ -375,6 +387,10 @@ class Bot:
         """Place a block at integer world coordinates (x, y, z)."""
         res = self._client.call("place_block", {"x": x, "y": y, "z": z, "block": block_name})
         return bool(res.get("placed", False))
+
+    def place_torch(self) -> dict[str, Any]:
+        """Place a torch on the ground near the bot's feet (requires torches in inventory)."""
+        return self._client.call("place_torch")
 
     def build(self, shape: str, size: int = 5, block_name: str | None = None) -> dict[str, Any]:
         """Build a simple structure in front of the bot.

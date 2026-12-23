@@ -102,6 +102,7 @@ cp .env.example .env
 | `06_ai_companion.py` | `BuddyAI` | Natural-language AI buddy using **Gemini (`gemini-4-hydrogen`)** or **local Ollama** (`!ai ...`) |
 
 Personal sandboxes ready to edit:
+- [bots/xiaodong/oracle_bot.py](bots/xiaodong/oracle_bot.py) (`XiaodongOracle` — Beginner's Pacifist Survival Sidekick & Tutor: sunset/creeper alerts, home escort, auto-biome `!wood`/`!stone`, 30+ offline crafting recipes, `!next` milestones, and optional AI `!ask`)
 - [bots/william/my_first_bot.py](bots/william/my_first_bot.py) (`WilliamBot`)
 - [bots/xiaodong/my_first_bot.py](bots/xiaodong/my_first_bot.py) (`XiaodongBot`)
 

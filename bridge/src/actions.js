@@ -188,27 +188,57 @@ function getNearbyMobs(bot, radius = 24, hostileOnly = false) {
   return out.sort((a, b) => a.distance - b.distance);
 }
 
-function getNearbyBlocks(bot, blockName, radius = 32, maxCount = 16) {
-  if (!bot.entity) return [];
-  const blockDef = bot.registry.blocksByName[blockName];
-  if (!blockDef) {
-    throw new Error(`Unknown block name '${blockName}'. Example names: oak_log, stone, dirt, coal_ore.`);
+function resolveBlockIds(bot, blockSpec) {
+  const rawList = Array.isArray(blockSpec) ? blockSpec : [blockSpec];
+  const names = rawList.map((n) => String(n || '').trim().toLowerCase()).filter(Boolean);
+  const defs = [];
+  for (const name of names) {
+    const def = bot.registry.blocksByName[name];
+    if (def) defs.push(def);
   }
+  if (defs.length === 0) {
+    throw new Error(`Unknown block name(s) '${names.join(', ')}'. Example names: oak_log, birch_log, stone, dirt, coal_ore.`);
+  }
+  return {
+    ids: defs.map((d) => d.id),
+    idSet: new Set(defs.map((d) => d.id)),
+    label: names.length === 1 ? names[0] : `${names[0]}(+${names.length - 1})`,
+  };
+}
+
+function getNearbyBlocks(bot, blockSpec, radius = 32, maxCount = 16) {
+  if (!bot.entity) return [];
+  const { ids } = resolveBlockIds(bot, blockSpec);
   const positions = bot.findBlocks({
-    matching: blockDef.id,
+    matching: ids.length === 1 ? ids[0] : ids,
     maxDistance: Math.min(Number(radius) || 32, 64),
     count: Math.min(Number(maxCount) || 16, 64),
   });
   const origin = bot.entity.position;
-  return positions.map((pos) => ({
-    name: blockName,
-    position: { x: pos.x, y: pos.y, z: pos.z },
-    distance: Number(origin.distanceTo(pos).toFixed(2)),
-  }));
+  return positions.map((pos) => {
+    const blk = bot.blockAt(pos);
+    return {
+      name: blk ? blk.name : String(Array.isArray(blockSpec) ? blockSpec[0] : blockSpec),
+      position: { x: pos.x, y: pos.y, z: pos.z },
+      distance: Number(origin.distanceTo(pos).toFixed(2)),
+    };
+  });
 }
 
 function getBotState(entry) {
   const { bot } = entry;
+  const timeOfDay = bot.time && typeof bot.time.timeOfDay === 'number' ? bot.time.timeOfDay : 0;
+  const isDay = bot.time && typeof bot.time.isDay === 'boolean' ? bot.time.isDay : (timeOfDay < 12542 || timeOfDay > 23460);
+  let blockLight = 15;
+  try {
+    if (bot.entity) {
+      const b = bot.blockAt(bot.entity.position.floored());
+      if (b && typeof b.light === 'number') {
+        blockLight = b.light;
+      }
+    }
+  } catch { /* ignore */ }
+
   return {
     username: entry.username,
     connected: entry.connected,
@@ -220,6 +250,10 @@ function getBotState(entry) {
     yaw: bot.entity ? Number(bot.entity.yaw.toFixed(2)) : 0,
     dimension: bot.game ? bot.game.dimension : 'overworld',
     gameMode: bot.game ? bot.game.gameMode : 'survival',
+    timeOfDay,
+    isDay,
+    isRaining: Boolean(bot.isRaining),
+    blockLight,
     inventory: serializeInventory(bot),
     nearbyPlayers: getNearbyPlayers(bot, 48),
     nearbyMobs: getNearbyMobs(bot, 24, false).slice(0, 20),
@@ -448,20 +482,18 @@ async function executeAction(entry, action, params = {}) {
     case 'mine': {
       stopEverything(entry);
       const myToken = entry.cancelToken;
-      const blockName = String(params.block || 'oak_log').trim().toLowerCase();
+      const blockSpec = params.block || 'oak_log';
       const targetCount = Math.max(1, Math.min(Number(params.count) || 1, 64));
       const maxDistance = Math.max(4, Math.min(Number(params.max_distance) || 48, 64));
 
-      const blockDef = bot.registry.blocksByName[blockName];
-      if (!blockDef) {
-        throw new Error(`Unknown block '${blockName}'. Try names like oak_log, birch_log, stone, dirt, coal_ore.`);
-      }
+      const { ids, idSet, label } = resolveBlockIds(bot, blockSpec);
 
-      entry.task = `Mining ${targetCount}x ${blockName}`;
+      entry.task = `Mining ${targetCount}x ${label}`;
       let mined = 0;
       const skippedKeys = new Set();
       let attempts = 0;
       const maxAttempts = targetCount * 4 + 6;
+      const minedCounts = {};
 
       try {
         while (mined < targetCount && attempts < maxAttempts) {
@@ -469,7 +501,7 @@ async function executeAction(entry, action, params = {}) {
           attempts += 1;
 
           const candidates = bot.findBlocks({
-            matching: blockDef.id,
+            matching: ids.length === 1 ? ids[0] : ids,
             maxDistance,
             count: 32,
           });
@@ -480,7 +512,7 @@ async function executeAction(entry, action, params = {}) {
           let block = bot.blockAt(nextPos);
           const alreadyInReach =
             block &&
-            block.type === blockDef.id &&
+            idSet.has(block.type) &&
             bot.entity.position.distanceTo(nextPos) <= 4.3 &&
             bot.canDigBlock(block);
 
@@ -501,10 +533,12 @@ async function executeAction(entry, action, params = {}) {
           if (entry.cancelToken !== myToken) break;
 
           block = bot.blockAt(nextPos);
-          if (!block || block.type !== blockDef.id || !bot.canDigBlock(block)) {
+          if (!block || !idSet.has(block.type) || !bot.canDigBlock(block)) {
             skippedKeys.add(posKey);
             continue;
           }
+
+          const dugName = block.name;
 
           // Equip best harvesting tool if we have one
           try {
@@ -519,6 +553,7 @@ async function executeAction(entry, action, params = {}) {
             continue;
           }
           mined += 1;
+          minedCounts[dugName] = (minedCounts[dugName] || 0) + 1;
 
           // Step over briefly to collect dropped item entity
           await sleep(300);
@@ -536,7 +571,7 @@ async function executeAction(entry, action, params = {}) {
         if (entry.cancelToken === myToken) entry.task = 'Idle';
       }
 
-      return { block: blockName, requested: targetCount, mined };
+      return { block: label, requested: targetCount, mined, breakdown: minedCounts };
     }
 
     case 'equip': {
@@ -583,6 +618,32 @@ async function executeAction(entry, action, params = {}) {
       const targetPos = new Vec3(Math.floor(Number(params.x)), Math.floor(Number(params.y)), Math.floor(Number(params.z)));
       const placed = await tryPlaceAt(bot, targetPos, params.block || null);
       return { placed, position: { x: targetPos.x, y: targetPos.y, z: targetPos.z } };
+    }
+
+    case 'place_torch': {
+      const torch = bot.inventory.items().find((i) => i.name === 'torch' || i.name === 'soul_torch');
+      if (!torch) {
+        return { placed: false, reason: 'No torches in inventory' };
+      }
+      const foot = bot.entity.position.floored();
+      const candidates = [foot, foot.offset(1, 0, 0), foot.offset(-1, 0, 0), foot.offset(0, 0, 1), foot.offset(0, 0, -1)];
+      for (const spot of candidates) {
+        const at = bot.blockAt(spot);
+        const below = bot.blockAt(spot.offset(0, -1, 0));
+        if (
+          at && at.name === 'air' &&
+          below && below.boundingBox === 'block' && below.name !== 'air'
+        ) {
+          try {
+            await bot.equip(torch, 'hand');
+            await bot.placeBlock(below, new Vec3(0, 1, 0));
+            return { placed: true, position: { x: spot.x, y: spot.y, z: spot.z } };
+          } catch (err) {
+            return { placed: false, reason: err.message };
+          }
+        }
+      }
+      return { placed: false, reason: 'No solid ground spot right here for a torch' };
     }
 
     case 'build': {
